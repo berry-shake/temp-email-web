@@ -117,3 +117,4 @@ Port relevant changes, add rows to the table above and update "Last synced".
 | 2026-12-10 | `v1.16.0` | `c1ad9b2` |
 | 2026-12-14 | `v1.16.0` | `27c89c9` (weekly fork sync) |
 | 2026-12-21 | `v1.16.0` | `36557c4` (weekly fork sync) |
+| 2026-12-24 | `v1.16.0` | `ccf4c8cf` (Web Push turned on; needs DB `v0.0.13`) |

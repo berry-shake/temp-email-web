@@ -108,8 +108,9 @@ Upstream commits after the baseline that were reviewed. Fill in a row for every 
 | `f4f33344` | fix(telegram): acknowledge bot membership updates without replying (#1359) | Worker only; Telegram is not configured on this site. |
 | `0fc16f78`, `6ceee0f9` | fix(worker): log address rejections, 400 for malformed JSON (#1360, #1363) | Worker only. |
 | `8018d0ac` … `f4e1876f` | feat(frontend): Tailwind UI refresh and follow-up fixes (#1358, #1361, #1362, #1364–#1367, #1369, #1370) | Upstream redesign, theme presets and locale menu; not ported. |
+| `af48795f`, `22074ac8`, `f0f0d70f` | fix(frontend): announcements on tablets, mailbox creation width, empty folders and deleted mailboxes (#1371–#1373) | Upstream UI. A mailbox deleted here already leaves the local list. |
 
-**Last synced / 最近同步到:** `f4e1876f` (2026-12-27)
+**Last synced / 最近同步到:** `f0f0d70f` (2026-12-27)
 
 ## How to sync / 同步方法
 
@@ -117,9 +118,9 @@ Upstream commits after the baseline that were reviewed. Fill in a row for every 
 cd ../cloudflare_temp_email
 git fetch origin
 # Commits since the last synced one that may affect the frontend
-git log --oneline f4e1876f..origin/main -- frontend/ worker/src/ db/
+git log --oneline f0f0d70f..origin/main -- frontend/ worker/src/ db/
 # API-level changes (request fields, responses, routes)
-git diff f4e1876f origin/main -- worker/src | grep -E "^[+-].*(c\.req\.(json|query)|c\.json\(|\.(get|post|put|delete)\(')"
+git diff f0f0d70f origin/main -- worker/src | grep -E "^[+-].*(c\.req\.(json|query)|c\.json\(|\.(get|post|put|delete)\(')"
 ```
 
 Port relevant changes, add rows to the table above and update "Last synced".
@@ -137,3 +138,4 @@ Port relevant changes, add rows to the table above and update "Last synced".
 | 2026-12-14 | `v1.16.0` | `27c89c9` (weekly fork sync) |
 | 2026-12-21 | `v1.16.0` | `36557c4` (weekly fork sync) |
 | 2026-12-24 | `v1.16.0` | `ccf4c8cf` (Web Push turned on; needs DB `v0.0.13`) |
+| 2026-12-27 | `v1.16.0` | `f0f0d70f` (send balance endpoint; needs DB `v0.0.14`) |

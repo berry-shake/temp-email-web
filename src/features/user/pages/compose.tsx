@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { CoinsIcon, MailsIcon, SendIcon, ShieldAlertIcon } from 'lucide-react'
+import { CoinsIcon, MailsIcon, ShieldAlertIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Spinner } from '@/components/ui/spinner'
 import { EmptyState } from '@/components/common/empty-state'
 import { RouteFallback } from '@/components/common/route-fallback'
 import { ComposeForm } from '@/components/compose/compose-form'
+import { SendAccess } from '@/components/compose/send-access'
+import type { SendBalance } from '@/hooks/use-send-balance'
 import { api, type ListResponse } from '@/lib/api'
 import { errorMessage } from '@/lib/format'
+import { mailboxTemplates } from '@/lib/mail-templates'
 import { queryClient } from '@/lib/query-client'
-import { sanitizeHtml } from '@/lib/sanitize'
-import { useApp } from '@/store/app'
 import { defineMessages, useT } from '@/i18n'
 import { BoundAddressPicker } from '../components/bound-address-picker'
 import { isValidAddressQuery, type BoundAddress } from '../session'
@@ -23,12 +23,6 @@ const messages = defineMessages({
   zh: {
     from: '发件人',
     balance: '剩余发信额度 {n}',
-    balanceUnavailable: '当前地址暂无发信额度',
-    requestAccessTip:
-      '发信权限和额度按邮箱地址独立管理。当前地址 {address} 暂无可用额度，请为此地址申请发信权限或联系管理员。',
-    requestAccess: '申请发信权限',
-    requestSuccess: '已为当前地址提交发信权限申请',
-    adminContact: '如果你需要帮助，请联系管理员',
     noAddress: '还没有可用于发信的邮箱',
     noAddressDesc: '请先在「我的邮箱」中创建或绑定一个邮箱地址。',
     goAddresses: '前往我的邮箱',
@@ -38,12 +32,6 @@ const messages = defineMessages({
   en: {
     from: 'From',
     balance: '{n} sends left',
-    balanceUnavailable: 'No send balance for this address',
-    requestAccessTip:
-      'Send permission and balance are managed separately for each email address. The current address, {address}, has no available balance. Request permission for this address or contact the admin.',
-    requestAccess: 'Request send access',
-    requestSuccess: 'Send permission requested for the current address',
-    adminContact: 'If you need help, please contact the administrator',
     noAddress: 'No address to send from',
     noAddressDesc: 'Create or bind an address in “My addresses” first.',
     goAddresses: 'Go to My addresses',
@@ -52,7 +40,7 @@ const messages = defineMessages({
   },
 })
 
-type SenderSettings = { address: string; send_balance: number }
+type SenderSettings = SendBalance & { address: string }
 
 /** Picks the initial sender: `?from=<address>` when it is bound to the user, otherwise the newest bound address. */
 async function resolveInitialSender(from: string): Promise<BoundAddress | null> {
@@ -72,9 +60,7 @@ export default function ComposePage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const from = searchParams.get('from') || ''
-  const adminContact = useApp((s) => s.openSettings.adminContact)
   const [picked, setPicked] = useState<BoundAddress | null>(null)
-  const [requesting, setRequesting] = useState(false)
 
   const initial = useQuery({
     queryKey: ['user', 'bind_address', 'compose-initial', from],
@@ -154,41 +140,19 @@ export default function ComposePage() {
   }
 
   if (balance <= 0) {
-    const requestAccess = async () => {
-      setRequesting(true)
-      try {
-        await api.post(`/user_api/address/${sender.id}/request_send_mail_access`, {})
-        toast.success(t('requestSuccess'))
-        await settings.refetch()
-      } catch (error) {
-        toast.error(errorMessage(error))
-      } finally {
-        setRequesting(false)
-      }
-    }
     return (
       <div className="flex h-full min-h-0 flex-col">
         <div className="flex min-h-11 items-center gap-3 border-b px-4">
           <span className="w-16 shrink-0 text-sm text-muted-foreground">{t('from')}</span>
           {picker}
         </div>
-        <EmptyState
+        <SendAccess
           className="flex-1"
-          icon={<ShieldAlertIcon />}
-          title={t('balanceUnavailable')}
-          description={t('requestAccessTip', { address: settings.data.address || sender.name })}
-        >
-          <Button onClick={requestAccess} disabled={requesting}>
-            {requesting ? <Spinner /> : <SendIcon />}
-            {t('requestAccess')}
-          </Button>
-          {adminContact && (
-            <p className="text-sm text-muted-foreground">
-              {t('adminContact')} (
-              <span className="[&_a]:underline" dangerouslySetInnerHTML={{ __html: sanitizeHtml(adminContact) }} />)
-            </p>
-          )}
-        </EmptyState>
+          address={settings.data.address || sender.name}
+          balance={settings.data}
+          onRequest={() => api.post(`/user_api/address/${sender.id}/request_send_mail_access`, {})}
+          onChanged={settings.refetch}
+        />
       </div>
     )
   }
@@ -204,6 +168,7 @@ export default function ComposePage() {
           </Badge>
         </div>
       }
+      templates={{ scope: mailboxTemplates(sender.id), address: sender.name }}
       onSend={(payload) => api.post(`/user_api/address/${sender.id}/send_mail`, payload)}
       sentHint={t('sentTip')}
       onSent={() => {

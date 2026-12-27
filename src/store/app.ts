@@ -59,7 +59,6 @@ export type AddressSettings = {
   /** Address JWT these settings were loaded for (differs from the current JWT while switching) */
   jwt?: string
   address: string
-  send_balance: number
   /** AI summaries / translation are configured and allowed for this address */
   enableMailProcessing: boolean
   /** The worker reads the stored mail itself instead of taking the content from the browser */
@@ -70,7 +69,6 @@ export type AddressSettings = {
 export const NO_ADDRESS_SETTINGS: AddressSettings = {
   fetched: false,
   address: '',
-  send_balance: 0,
   enableMailProcessing: false,
   enableMailProcessingReadFromServer: false,
 }

@@ -30,6 +30,11 @@ const messages = defineMessages({
     address: '邮箱地址',
     balance: '余额',
     isEnabled: '是否启用',
+    reviewStatus: '审核状态',
+    pending: '待审核',
+    reviewed: '已审核',
+    revoked: '已失效',
+    revokedTip: '邮箱已删除，不能修改。重建邮箱后重新申请，会回到待审核。',
     enable: '启用',
     disable: '禁用',
     modify: '修改',
@@ -47,6 +52,11 @@ const messages = defineMessages({
     address: 'Email Address',
     balance: 'Balance',
     isEnabled: 'Is Enabled',
+    reviewStatus: 'Review',
+    pending: 'Pending',
+    reviewed: 'Reviewed',
+    revoked: 'Void',
+    revokedTip: 'The mailbox was deleted, so this cannot be changed. A new request from a recreated mailbox sets it back to pending.',
     enable: 'Enable',
     disable: 'Disable',
     modify: 'Modify',
@@ -64,11 +74,19 @@ type SenderRow = {
   address: string
   balance: number
   enabled: number
+  /** Missing on rows from before DB v0.0.14 */
+  review_status?: 'pending' | 'reviewed' | 'revoked' | null
   created_at: string
   updated_at?: string
 }
 
-const COLUMNS = 6
+const COLUMNS = 7
+
+const REVIEW_STYLES = {
+  pending: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+  reviewed: 'bg-primary/10 text-primary',
+  revoked: 'bg-muted text-muted-foreground',
+} as const
 
 function EditSenderDialog({
   row,
@@ -206,7 +224,7 @@ export default function SenderAccessPage() {
       </div>
 
       <div className="overflow-x-auto rounded-xl border">
-        <Table className="table-sticky-end min-w-[680px]">
+        <Table className="table-sticky-end min-w-[760px]">
           <TableHeader>
             <TableRow className="bg-muted/40 hover:bg-muted/40">
               <TableHead className="w-16">{t('id')}</TableHead>
@@ -214,6 +232,7 @@ export default function SenderAccessPage() {
               <TableHead>{t('createdAt')}</TableHead>
               <TableHead className="text-right">{t('balance')}</TableHead>
               <TableHead>{t('isEnabled')}</TableHead>
+              <TableHead>{t('reviewStatus')}</TableHead>
               <TableHead className="w-24 text-right">{t('actions')}</TableHead>
             </TableRow>
           </TableHeader>
@@ -243,11 +262,26 @@ export default function SenderAccessPage() {
                       </Badge>
                     )}
                   </TableCell>
+                  <TableCell>
+                    {row.review_status ? (
+                      <Badge className={REVIEW_STYLES[row.review_status]} title={row.review_status === 'revoked' ? t('revokedTip') : undefined}>
+                        {t(row.review_status)}
+                      </Badge>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
+                  </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <Button variant="ghost" size="icon-sm" onClick={() => setEditing(row)} aria-label={t('modify')}>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            disabled={row.review_status === 'revoked'}
+                            onClick={() => setEditing(row)}
+                            aria-label={t('modify')}
+                          >
                             <PencilIcon />
                           </Button>
                         </TooltipTrigger>

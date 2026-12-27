@@ -3,6 +3,7 @@ import { CheckIcon, CopyIcon, ExternalLinkIcon, KeyRoundIcon, LinkIcon, Sparkles
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { copyText } from '@/lib/clipboard'
+import { cn } from '@/lib/utils'
 import type { AiExtract } from '@/lib/ai-extract'
 import { defineMessages, useT } from '@/i18n'
 
@@ -93,16 +94,29 @@ export function AiExtractCard({ extract }: { extract: AiExtract }) {
     else toast.error(t('copyFailed'))
   }
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
+    // phones: a link gets the full width and wraps, with its buttons on their own line below
+    <div
+      className={cn(
+        'flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3',
+        !isCode && 'max-md:flex-wrap max-md:justify-end',
+      )}
+    >
       <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
         {isCode ? <KeyRoundIcon className="size-4" /> : <LinkIcon className="size-4" />}
       </div>
-      <div className="min-w-0 flex-1">
+      <div className={cn('min-w-0 flex-1', !isCode && 'max-md:basis-[calc(100%-3rem)]')}>
         <div className="flex items-center gap-1 text-xs text-muted-foreground">
           <SparklesIcon className="size-3" />
           {label}
         </div>
-        <div className={isCode ? 'font-mono text-xl font-semibold tracking-widest' : 'truncate text-sm font-medium'}>{display}</div>
+        <div
+          className={
+            isCode ? 'font-mono text-xl font-semibold tracking-widest' : 'text-sm font-medium max-md:[overflow-wrap:anywhere] md:truncate'
+          }
+          title={isCode ? undefined : display}
+        >
+          {display}
+        </div>
       </div>
       <Button size="sm" variant="outline" onClick={onCopy}>
         <CopyIcon />

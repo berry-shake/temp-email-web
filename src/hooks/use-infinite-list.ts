@@ -187,6 +187,8 @@ export function useInfiniteList<Raw, Item extends { id: number }>({
     /** First page failed and nothing is on screen */
     error: query.isError && !query.isFetchNextPageError ? query.error : null,
     isRefreshing: query.isRefetching || peeking,
+    /** When rows were last received from the server (ms) */
+    updatedAt: query.dataUpdatedAt,
     reload,
     peek,
     merge,

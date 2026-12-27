@@ -4,6 +4,7 @@ import { ShieldCheckIcon } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { ComposeForm } from '@/components/compose/compose-form'
 import { api } from '@/lib/api'
+import { ADMIN_TEMPLATES } from '@/lib/mail-templates'
 import { useAdminCompose } from '@/store/compose'
 import { adminPath } from '@/features/admin/paths'
 import { defineMessages, useT } from '@/i18n'
@@ -60,6 +61,7 @@ export default function AdminSendMailPage() {
         await api.post('/admin/send_mail', { ...payload, from_mail: from })
       }}
       store={useAdminCompose}
+      templates={{ scope: ADMIN_TEMPLATES }}
       sentHint={t('successSend')}
       onSent={() => {
         navigate(`${adminPath('sendbox')}?address=${encodeURIComponent(fromMail.trim())}`)

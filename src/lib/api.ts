@@ -40,7 +40,7 @@ export type ApiOptions = {
 const TIMEOUT_MS = 30_000
 
 // Paths where an expired x-user-access-token is refreshed via /user_api/settings and retried.
-const MAILBOX_REFRESH_PATHS = new Set(['/api/settings', '/api/send_mail'])
+const MAILBOX_REFRESH_PATHS = new Set(['/api/settings', '/api/send_balance', '/api/send_mail'])
 const REFRESH_PATH_PREFIXES = ['/admin/', ...MAILBOX_REFRESH_PATHS, '/user_api/bind_address', '/user_api/address/']
 
 const buildHeaders = async (options: ApiOptions, accessTokenOverride?: string | null) => {
@@ -227,7 +227,6 @@ export async function loadAddressSettings() {
   try {
     const res = await api.get<{
       address: string
-      send_balance: number
       new_address_token?: string
       enableMailProcessing?: boolean
       enableMailProcessingReadFromServer?: boolean
@@ -240,7 +239,6 @@ export async function loadAddressSettings() {
         fetched: true,
         jwt: res.new_address_token || jwt,
         address: res.address,
-        send_balance: res.send_balance || 0,
         enableMailProcessing: !!res.enableMailProcessing,
         enableMailProcessingReadFromServer: !!res.enableMailProcessingReadFromServer,
       },

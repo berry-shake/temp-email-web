@@ -1,19 +1,20 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { createBrowserRouter, Navigate, useLocation, type RouteObject } from 'react-router'
 import { FullScreenFallback } from '@/components/common/route-fallback'
 import { RouteError } from '@/components/common/route-error'
 import { isLocale, setLocale } from '@/i18n'
+import { lazyChunk } from '@/lib/load-chunk'
 import { useApp } from '@/store/app'
 import MailboxLayout from '@/features/mailbox/layout'
 import { ADMIN_BASE } from '@/features/admin/paths'
 
 const page = (loader: () => Promise<{ default: React.ComponentType }>) => {
-  const Component = lazy(loader)
+  const Component = lazyChunk(loader)
   return <Component />
 }
 
 const standalone = (loader: () => Promise<{ default: React.ComponentType }>) => {
-  const Component = lazy(loader)
+  const Component = lazyChunk(loader)
   return (
     <Suspense fallback={<FullScreenFallback />}>
       <Component />

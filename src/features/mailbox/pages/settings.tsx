@@ -12,9 +12,12 @@ import { PasswordInput } from '@/components/common/password-input'
 import { confirm } from '@/components/common/confirm'
 import { CopyButton } from '@/components/common/copy-button'
 import { AddressText } from '@/components/common/address-text'
+import { useSendBalance } from '@/hooks/use-send-balance'
+import { decodeAddressToken } from '@/lib/address-token'
 import { api } from '@/lib/api'
 import { hashPassword } from '@/lib/crypto'
 import { errorMessage } from '@/lib/format'
+import { deleteTemplates, mailboxTemplates } from '@/lib/mail-templates'
 import { queryClient } from '@/lib/query-client'
 import { leaveAddress } from '@/lib/session'
 import { forgetWebPush, hasWebPush } from '@/lib/web-push'
@@ -178,8 +181,9 @@ function ActionItem({
 export default function AddressSettingsPage() {
   const t = useT(messages)
   const navigate = useNavigate()
-  const { address, send_balance } = useApp((s) => s.addressSettings)
+  const address = useApp((s) => s.addressSettings.address)
   const openSettings = useApp((s) => s.openSettings)
+  const balance = useSendBalance(openSettings.enableSendMail)
   const [passwordOpen, setPasswordOpen] = useState(false)
 
   const run = async (title: string, path: string, destructive = true) => {
@@ -207,6 +211,8 @@ export default function AddressSettingsPage() {
       const { jwt, localAddressCache, setLocalAddressCache } = useAuth.getState()
       setLocalAddressCache(localAddressCache.filter((x) => x !== jwt))
       forgetWebPush(address)
+      const id = decodeAddressToken(jwt)?.address_id
+      if (id) deleteTemplates(mailboxTemplates(id))
       leaveAddress()
       toast.success(t('deleted'))
       navigate('/')
@@ -232,7 +238,7 @@ export default function AddressSettingsPage() {
             <div className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
               <SendIcon className="size-4 text-muted-foreground" />
               {t('sendBalance')}
-              <span className="font-semibold tabular-nums">{send_balance}</span>
+              <span className="font-semibold tabular-nums">{balance.data?.send_balance ?? (balance.isError ? '—' : '…')}</span>
             </div>
           )}
         </div>

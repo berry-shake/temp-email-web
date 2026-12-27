@@ -34,7 +34,7 @@ import { useHistorySelection } from '@/hooks/use-history-selection'
 import { usePaneMode } from '@/hooks/use-pane-mode'
 import { useInfiniteList } from '@/hooks/use-infinite-list'
 import { useListScroll } from '@/hooks/use-list-scroll'
-import type { ListResponse, SimpleListResponse } from '@/lib/api'
+import { ApiError, type ListResponse, type SimpleListResponse } from '@/lib/api'
 import { errorMessage } from '@/lib/format'
 import { parseMails, type MailAttachment, type ParsedMail, type RawMail } from '@/lib/mail-parser'
 import { cn } from '@/lib/utils'
@@ -57,6 +57,9 @@ const messages = defineMessages({
     selectMailDesc: '从左侧列表中选择邮件查看内容',
     autoRefresh: '自动刷新',
     autoRefreshIn: '{n} 秒后自动刷新',
+    autoRefreshPaused: '登录已失效，自动刷新已暂停',
+    autoRefreshPausedDesc: '重新登录后，点刷新按钮恢复。',
+    paused: '已暂停',
     selectMode: '多选',
     selectAll: '全选',
     selected: '已选 {n} 封',
@@ -82,6 +85,9 @@ const messages = defineMessages({
     selectMailDesc: 'Choose a mail from the list to view it here',
     autoRefresh: 'Auto refresh',
     autoRefreshIn: 'Refreshing in {n}s',
+    autoRefreshPaused: 'Session expired, auto refresh is paused',
+    autoRefreshPausedDesc: 'Sign in again, then use the refresh button to resume.',
+    paused: 'Paused',
     selectMode: 'Select',
     selectAll: 'Select all',
     selected: '{n} selected',
@@ -198,6 +204,9 @@ export function MailWorkspace({
 
   // Auto refresh only looks for new mails: they go straight in at the top, or wait behind a pill when scrolled down
   const lastCheck = useRef(0)
+  // An expired sign-in fails every time: stop asking until a request works again (any rows received later than this)
+  const [unauthorizedAt, setUnauthorizedAt] = useState(0)
+  const paused = unauthorizedAt > mails.updatedAt
   const checkNew = useEffectEvent(async () => {
     lastCheck.current = Date.now()
     try {
@@ -206,8 +215,11 @@ export function MailWorkspace({
         mails.merge(head)
         setNewCount(0)
       } else setNewCount(head.fresh)
-    } catch {
-      // quiet: the next tick tries again
+    } catch (error) {
+      // other failures are quiet: the next tick tries again
+      if (!(error instanceof ApiError) || error.status !== 401) return
+      if (autoRefresh && !paused) toast.warning(t('autoRefreshPaused'), { id: 'auto-refresh-paused', description: t('autoRefreshPausedDesc') })
+      setUnauthorizedAt(Date.now())
     }
   })
   const timerKey = `${autoRefresh}:${autoRefreshInterval}`
@@ -218,7 +230,7 @@ export function MailWorkspace({
   }
   const left = useRef(autoRefreshInterval)
   useEffect(() => {
-    if (!autoRefresh) return
+    if (!autoRefresh || paused) return
     left.current = autoRefreshInterval
     const timer = setInterval(() => {
       if (document.hidden) return // no requests from a tab / app in the background
@@ -230,7 +242,7 @@ export function MailWorkspace({
       setCountdown(left.current)
     }, 1000)
     return () => clearInterval(timer)
-  }, [autoRefresh, autoRefreshInterval])
+  }, [autoRefresh, autoRefreshInterval, paused])
 
   // Coming back to the page (other tab / app, phone unlocked) looks for new mails right away, auto refresh or not:
   // the usual flow is copying the address, requesting a code elsewhere, then switching back for it.
@@ -405,13 +417,15 @@ export function MailWorkspace({
                   <RefreshCwIcon className={cn(mails.isRefreshing && 'animate-spin')} />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>{autoRefresh ? t('autoRefreshIn', { n: countdown }) : t('refresh')}</TooltipContent>
+              <TooltipContent>{!autoRefresh ? t('refresh') : paused ? t('autoRefreshPaused') : t('autoRefreshIn', { n: countdown })}</TooltipContent>
             </Tooltip>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon-sm" aria-label={t('more')} className="relative max-md:size-9">
                   <ListChecksIcon />
-                  {autoRefresh && <span className="absolute top-1 right-1 size-1.5 rounded-full bg-primary" />}
+                  {autoRefresh && (
+                    <span className={cn('absolute top-1 right-1 size-1.5 rounded-full', paused ? 'bg-amber-500' : 'bg-primary')} />
+                  )}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-52">
@@ -426,7 +440,7 @@ export function MailWorkspace({
                 >
                   <TimerIcon />
                   {t('autoRefresh')}
-                  {autoRefresh && <span className="ml-auto text-xs text-muted-foreground tabular-nums">{countdown}s</span>}
+                  {autoRefresh && <span className="ml-auto text-xs text-muted-foreground tabular-nums">{paused ? t('paused') : `${countdown}s`}</span>}
                 </DropdownMenuCheckboxItem>
               </DropdownMenuContent>
             </DropdownMenu>

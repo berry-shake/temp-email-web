@@ -89,8 +89,27 @@ Upstream commits after the baseline that were reviewed. Fill in a row for every 
 | `e03b67f3` | fix: log original mail errors before fallback and on direct sends (#1327) | Worker logging only. |
 | `2a8928ca` | feat: add opt-in Web Push notifications for new mail (#1300) | Ported (`src/lib/web-push.ts`, `public/web-push.js`): "新邮件通知" switch in "账户与安全", shown when `/open_api/settings` returns `webPushPublicKey`. Same `webPushBindings` storage as upstream. Differences: the service worker is registered only when the user turns it on; a refused request says why; clicking a notification of another mailbox switches to it; removing a local mailbox also turns its notifications off. Web app manifest and icons added (iOS needs them). Needs DB `v0.0.13` and the VAPID settings. |
 | `ccf4c8cf` | fix: keep mailbox logout available and separate Telegram from Web Push (#1328) | Same behaviour here: leaving is immediate and the binding is cancelled in the background with the mailbox's own JWT; only a failure shows a warning. Hidden in the Telegram Mini App. |
+| `4abc7c01` | feat: save and reuse email templates in the composer (#1329) | Ported (`src/lib/mail-templates.ts`, "模板" in the composer): same storage keys as upstream (`sendMailTemplates:mailbox:<id>` / `:admin`). Applying one over a draft offers an undo instead of asking first; a mailbox's templates are removed when it is deleted here. |
+| `f69f127b` | feat: restrict default send credits to linked mailboxes and track reviews (#1331) | Ported: the compose pages show pending / void requests and, with `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE`, how to claim credits (`components/compose/send-access.tsx`); admin "发信权限" has a review column, void rows cannot be edited. DB `v0.0.14`. |
+| `b5979905` | fix: isolate send credits from mailbox settings and support pre-migration databases (#1332) | **Breaking for older frontends:** `/api/settings` no longer returns `send_balance`; it comes from `GET /api/send_balance`. Ported in `useSendBalance`, which falls back to `/api/settings` when an older worker answers 404. Deploy the frontend before the worker. |
+| `ab64f48e` | fix: keep local templates accessible and retry failed credit requests (#1333) | A failed balance request shows a retry instead of "no balance". |
+| `36a2d9c7` | feat: match Resend fallback providers by sender domain (#1335) | Worker config only. |
+| `e00a2b3e` | fix: log verification code request rejection reasons (#1336) | Worker logging only. |
+| `54b578c0` … `15cefa91` | refactor(frontend): TypeScript migration (#1337, #1338, #1340–#1345) | This repo is TypeScript already. |
+| `4c2c1e03` | fix: Pause inbox polling on authentication failure (#1339) | Ported in `MailWorkspace`: a 401 pauses auto refresh with one notice until a request works again. |
+| `c11e2ecf` | fix(admin): avoid duplicate redemption code requests on page reset (#1346) | Not affected (query based). |
+| `2e6563d2` | fix(frontend): return 404 for missing assets on Cloudflare Pages (#1350) | Pages only. Here a missing file returns `index.html`, which fails to import and is handled like the next rows. |
+| `0bbef0bb` | fix(frontend): stop retrying expired account credentials in Send Mail (#1349) | Not needed: an expired account is ignored for mailbox requests, and the user center asks to sign in again. |
+| `65ac6506`, `80e3f825`, `26ef3bb7` | fix(frontend): reload / retry on module load errors (#1352, #1357, #1368) | Ported as `loadChunk` / `lazyChunk` (`src/lib/load-chunk.ts`): pages that fail to load after a deploy reload at 1, 3 and 8 seconds, only while online and still on that page. |
+| `8644ef6f` | perf(frontend): lazy-load additional i18n locales, user routes, and heavy vendor chunks (#1348) | Already the case here. |
+| `9b645c05`, `ad575e45` | fix(frontend): mobile tooltips, admin timestamps and AI link text (#1353, #1355) | Ported: AI link text wraps on phones, with its buttons below. The rest does not apply. |
+| `3bedd905`, `347a3631` | fix(frontend): announcement and loading skeletons (#1354, #1356) | Upstream UI. |
+| `1d0cf26e` | fix: keep forwarding to the rest of FORWARD_ADDRESS_LIST when one destination fails (#1334) | Worker only. |
+| `f4f33344` | fix(telegram): acknowledge bot membership updates without replying (#1359) | Worker only; Telegram is not configured on this site. |
+| `0fc16f78`, `6ceee0f9` | fix(worker): log address rejections, 400 for malformed JSON (#1360, #1363) | Worker only. |
+| `8018d0ac` … `f4e1876f` | feat(frontend): Tailwind UI refresh and follow-up fixes (#1358, #1361, #1362, #1364–#1367, #1369, #1370) | Upstream redesign, theme presets and locale menu; not ported. |
 
-**Last synced / 最近同步到:** `ccf4c8cf` (2026-12-24)
+**Last synced / 最近同步到:** `f4e1876f` (2026-12-27)
 
 ## How to sync / 同步方法
 
@@ -98,9 +117,9 @@ Upstream commits after the baseline that were reviewed. Fill in a row for every 
 cd ../cloudflare_temp_email
 git fetch origin
 # Commits since the last synced one that may affect the frontend
-git log --oneline ccf4c8cf..origin/main -- frontend/ worker/src/ db/
+git log --oneline f4e1876f..origin/main -- frontend/ worker/src/ db/
 # API-level changes (request fields, responses, routes)
-git diff ccf4c8cf origin/main -- worker/src | grep -E "^[+-].*(c\.req\.(json|query)|c\.json\(|\.(get|post|put|delete)\(')"
+git diff f4e1876f origin/main -- worker/src | grep -E "^[+-].*(c\.req\.(json|query)|c\.json\(|\.(get|post|put|delete)\(')"
 ```
 
 Port relevant changes, add rows to the table above and update "Last synced".

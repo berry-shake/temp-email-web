@@ -1,37 +1,32 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { CoinsIcon, SendIcon, ShieldAlertIcon } from 'lucide-react'
-import { toast } from 'sonner'
+import { CoinsIcon, ShieldAlertIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Spinner } from '@/components/ui/spinner'
-import { EmptyState } from '@/components/common/empty-state'
-import { ComposeForm } from '@/components/compose/compose-form'
 import { AddressText } from '@/components/common/address-text'
-import { api, loadAddressSettings } from '@/lib/api'
+import { EmptyState } from '@/components/common/empty-state'
+import { RouteFallback } from '@/components/common/route-fallback'
+import { ComposeForm } from '@/components/compose/compose-form'
+import { SendAccess } from '@/components/compose/send-access'
+import { useSendBalance } from '@/hooks/use-send-balance'
+import { decodeAddressToken } from '@/lib/address-token'
+import { api } from '@/lib/api'
 import { errorMessage } from '@/lib/format'
-import { sanitizeHtml } from '@/lib/sanitize'
+import { mailboxTemplates } from '@/lib/mail-templates'
 import { useApp } from '@/store/app'
+import { useAuth } from '@/store/auth'
 import { defineMessages, useT } from '@/i18n'
 
 const messages = defineMessages({
   zh: {
     balance: '剩余发信额度 {n}',
-    balanceUnavailable: '当前地址暂无发信额度',
-    requestAccessTip: '发信权限和额度按邮箱地址独立管理。当前地址 {address} 暂无可用额度，请为此地址申请发信权限或联系管理员。',
-    requestAccess: '申请发信权限',
-    requestSuccess: '已为当前地址提交发信权限申请',
-    adminContact: '管理员联系方式：',
+    balanceFailed: '没能读取发信额度',
+    retry: '重试',
     sentTip: '请查看发件箱，如果发送失败，请检查额度或稍后重试。',
   },
   en: {
     balance: '{n} sends left',
-    balanceUnavailable: 'No send balance for this address',
-    requestAccessTip:
-      'Send permission and balance are managed per address. {address} has no available balance. Request permission for this address or contact the admin.',
-    requestAccess: 'Request send access',
-    requestSuccess: 'Send permission requested for the current address',
-    adminContact: 'Admin contact: ',
+    balanceFailed: 'Could not load the send balance',
+    retry: 'Try again',
     sentTip: 'Check your sent box. If it failed, check your balance or try again later.',
   },
 })
@@ -40,41 +35,31 @@ const messages = defineMessages({
 export default function ComposePage() {
   const t = useT(messages)
   const navigate = useNavigate()
-  const { address, send_balance } = useApp((s) => s.addressSettings)
-  const adminContact = useApp((s) => s.openSettings.adminContact)
-  const [requesting, setRequesting] = useState(false)
+  const address = useApp((s) => s.addressSettings.address)
+  const addressId = useAuth((s) => decodeAddressToken(s.jwt)?.address_id)
+  const balance = useSendBalance()
 
-  if (!send_balance || send_balance <= 0) {
-    const requestAccess = async () => {
-      setRequesting(true)
-      try {
-        await api.post('/api/request_send_mail_access', {})
-        toast.success(t('requestSuccess'))
-        await loadAddressSettings()
-      } catch (error) {
-        toast.error(errorMessage(error))
-      } finally {
-        setRequesting(false)
-      }
-    }
+  if (!balance.data) {
+    if (!balance.isError || balance.isFetching) return <RouteFallback />
     return (
-      <EmptyState
-        className="h-full"
-        icon={<ShieldAlertIcon />}
-        title={t('balanceUnavailable')}
-        description={t('requestAccessTip', { address })}
-      >
-        <Button onClick={requestAccess} disabled={requesting}>
-          {requesting ? <Spinner /> : <SendIcon />}
-          {t('requestAccess')}
+      <EmptyState className="h-full" icon={<ShieldAlertIcon />} title={t('balanceFailed')} description={errorMessage(balance.error)}>
+        <Button variant="outline" onClick={() => balance.refetch()}>
+          {t('retry')}
         </Button>
-        {adminContact && (
-          <p className="text-sm text-muted-foreground">
-            {t('adminContact')}
-            <span className="[&_a]:underline" dangerouslySetInnerHTML={{ __html: sanitizeHtml(adminContact) }} />
-          </p>
-        )}
       </EmptyState>
+    )
+  }
+
+  const { send_balance } = balance.data
+  if (send_balance <= 0) {
+    return (
+      <SendAccess
+        className="h-full"
+        address={address}
+        balance={balance.data}
+        onRequest={() => api.post('/api/request_send_mail_access', {})}
+        onChanged={balance.refetch}
+      />
     )
   }
 
@@ -91,12 +76,10 @@ export default function ComposePage() {
           </Badge>
         </div>
       }
+      templates={addressId ? { scope: mailboxTemplates(addressId), address } : undefined}
       onSend={(payload) => api.post('/api/send_mail', payload)}
       sentHint={t('sentTip')}
-      onSent={() => {
-        void loadAddressSettings()
-        navigate('/sent')
-      }}
+      onSent={() => navigate('/sent')}
     />
   )
 }

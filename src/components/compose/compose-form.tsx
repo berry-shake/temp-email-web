@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
 import { EyeIcon, PencilIcon, SendIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -10,12 +10,14 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { MailHtml } from '@/components/mail/mail-html'
 import { blockRemoteContent } from '@/lib/remote-content-policy'
 import { errorMessage } from '@/lib/format'
+import { lazyChunk } from '@/lib/load-chunk'
 import { cn } from '@/lib/utils'
 import { useCompose, type ComposeStore, type ContentType } from '@/store/compose'
 import { usePrefs } from '@/store/prefs'
+import { MailTemplates } from './mail-templates'
 import { defineMessages, useT } from '@/i18n'
 
-const RichEditor = lazy(() => import('./rich-editor').then((m) => ({ default: m.RichEditor })))
+const RichEditor = lazyChunk(() => import('./rich-editor').then((m) => ({ default: m.RichEditor })))
 
 const messages = defineMessages({
   zh: {
@@ -115,6 +117,7 @@ export function ComposeForm({
   sentHint,
   disabled,
   notice,
+  templates,
   store = useCompose,
 }: {
   /** Read-only sender address shown in the From row */
@@ -128,6 +131,8 @@ export function ComposeForm({
   disabled?: boolean
   /** Shown above the form (balance, permission request...) */
   notice?: React.ReactNode
+  /** Enables saved templates, kept per `scope` (see `@/lib/mail-templates`); `address` names their mailbox */
+  templates?: { scope: string; address?: string }
   /** Draft store, defaults to the shared mailbox draft */
   store?: ComposeStore
 }) {
@@ -249,20 +254,34 @@ export function ComposeForm({
         </div>
       </div>
       <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-t px-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            // discarding is one click away from the send button: offer an undo instead of a confirm dialog
-            const previous = draft
-            reset()
-            setPreview(false)
-            toast(t('discardConfirm'), { id: 'compose-discard', action: { label: t('undo'), onClick: () => replaceDraft(previous) } })
-          }}
-        >
-          <Trash2Icon />
-          {t('discard')}
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              // discarding is one click away from the send button: offer an undo instead of a confirm dialog
+              const previous = draft
+              reset()
+              setPreview(false)
+              toast(t('discardConfirm'), { id: 'compose-discard', action: { label: t('undo'), onClick: () => replaceDraft(previous) } })
+            }}
+          >
+            <Trash2Icon />
+            {t('discard')}
+          </Button>
+          {templates && (
+            <MailTemplates
+              key={templates.scope}
+              {...templates}
+              draft={draft}
+              disabled={sending}
+              onApply={(next) => {
+                replaceDraft(next)
+                setPreview(false)
+              }}
+            />
+          )}
+        </div>
         <Button onClick={send} disabled={disabled || sending} className="min-w-28">
           {sending ? <Spinner /> : <SendIcon />}
           {sending ? t('sending') : t('send')}

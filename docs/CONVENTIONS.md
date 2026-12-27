@@ -18,7 +18,7 @@ src/
   lib/            api client, parsing, formatting, helpers
   store/          zustand stores (app settings, auth tokens, prefs, compose draft)
   i18n/           useT / defineMessages, common strings
-  hooks/          usePagedQuery, useInfiniteList, useListScroll, usePaneMode, useHistorySelection, useMailProcessing, useNow, useIsMobile, useWebPushSync
+  hooks/          usePagedQuery, useInfiniteList, useListScroll, usePaneMode, useHistorySelection, useMailProcessing, useNow, useIsMobile, useWebPushSync, useSendBalance
   components/
     ui/           shadcn components (do not edit)
     common/       Page, Section, confirm, CopyButton, AddressText, DataPagination, Turnstile ...
@@ -145,7 +145,7 @@ Helpers: `loadAddressSettings()`, `loadUserSettings()`, `bindAddressToUser()` (`
 | Address credential | `AddressCredentialDialog open onOpenChange address jwt addressPassword?` (`@/components/common/address-credential-dialog`) |
 | Inbox UI | `MailWorkspace queryKey fetchMails deleteMail? markRead? onReply? onForward? saveToS3? showRecipient? listHeader?` (`@/components/mail/mail-workspace`). Fills its parent; render it directly as the page body (no `Page`) |
 | Sent UI | `SendboxWorkspace queryKey fetchMails deleteMail? showSender? listHeader?` |
-| Compose | `ComposeForm fromAddress? fromSlot? onSend(payload) onSent? notice?` (`@/components/compose/compose-form`). Payload: `{ from_name, to_name, to_mail, subject, is_html, content }`. Draft is shared via `useCompose` |
+| Compose | `ComposeForm fromAddress? fromSlot? onSend(payload) onSent? notice? templates?` (`@/components/compose/compose-form`). Payload: `{ from_name, to_name, to_mail, subject, is_html, content }`. Draft is shared via `useCompose` |
 | Create / log in to address | `CreateAddressForm newAddress? onCreated? enableExpiry?`, `AddressLoginForm onSuccess?` (`@/features/mailbox/components/address-forms`) |
 
 Buttons: `variant` = default / outline / secondary / ghost / destructive / link; `size` = xs / sm / default / lg /

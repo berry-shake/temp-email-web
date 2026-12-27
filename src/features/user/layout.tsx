@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { Navigate, Outlet, useNavigate } from 'react-router'
 import { ChevronsUpDownIcon, InboxIcon, LogOutIcon, MailsIcon, PenSquareIcon, SendIcon, SettingsIcon } from 'lucide-react'
 import { AppShell, type NavGroup } from '@/components/layout/app-shell'
@@ -13,13 +13,14 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar'
 import { SenderAvatar } from '@/components/mail/mail-list'
+import { lazyChunk } from '@/lib/load-chunk'
 import { useApp, useFlags } from '@/store/app'
 import { useAuth } from '@/store/auth'
 import { defineMessages, useT } from '@/i18n'
 import { logoutUser } from './session'
 
 
-const UserLoginPage = lazy(() => import('./pages/login'))
+const UserLoginPage = lazyChunk(() => import('./pages/login'))
 
 const messages = defineMessages({
   zh: {

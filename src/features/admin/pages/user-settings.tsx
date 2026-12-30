@@ -97,7 +97,10 @@ async function loadUserSettings(): Promise<UserSettings> {
   // Same as the old page: server values override defaults, missing keys keep the default.
   const merged = { ...DEFAULTS }
   for (const [key, value] of Object.entries(res)) {
-    if (value !== undefined && value !== null && key in DEFAULTS) (merged as Record<string, unknown>)[key] = value
+    if (value === undefined || !(key in DEFAULTS)) continue
+    // A list saved as null is an empty list, not "use the default list"
+    if (value !== null) (merged as Record<string, unknown>)[key] = value
+    else if (Array.isArray(DEFAULTS[key as keyof UserSettings])) (merged as Record<string, unknown>)[key] = []
   }
   return merged
 }

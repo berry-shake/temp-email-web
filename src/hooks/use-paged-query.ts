@@ -29,8 +29,8 @@ export function usePagedQuery<Raw, Item = Raw>({
 }) {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSizeState] = useState(initialPageSize)
-  const [total, setTotal] = useState(0)
   const keyString = JSON.stringify(queryKey)
+  const [saved, setSaved] = useState({ key: keyString, total: 0 })
 
   // Filters changed -> back to first page
   useEffect(() => {
@@ -52,11 +52,12 @@ export function usePagedQuery<Raw, Item = Raw>({
     enabled,
   })
 
+  const count = query.data && (query.data.page === 1 || query.data.count > 0) ? query.data.count : undefined
   useEffect(() => {
-    if (!query.data) return
-    if (query.data.page === 1) setTotal(query.data.count)
-    else if (query.data.count > 0) setTotal(query.data.count)
-  }, [query.data])
+    if (count !== undefined) setSaved({ key: keyString, total: count })
+  }, [count, keyString])
+  // After a filter change the last list's total stays up only while loading (the pager is off then)
+  const total = count ?? (saved.key === keyString || query.isLoading ? saved.total : 0)
 
   const setPageSize = useCallback((size: number) => {
     setPageSizeState(size)

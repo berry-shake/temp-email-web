@@ -51,8 +51,8 @@ As upstream does, a push to `main` does not deploy. *Deploy* runs in three cases
   *Upstream Sync* by hand from the fork's *Actions* tab. See [Deploying from a fork](#deploying-from-a-fork).
 - **Manual run**: *Actions* → *Deploy* → *Run workflow*, then pick a branch or tag. Use this to redeploy after changing
   `VITE_API_BASE`.
-- **Tag**: for marking a release. Bump the version first (the `/about` page shows it as the frontend version), then
-  push the tag to the repository that deploys:
+- **Tag**: for marking a release. Bump the version first, then push the tag to the repository that
+  deploys:
 
   ```bash
   npm version 0.2.0 --no-git-tag-version   # only edits package.json

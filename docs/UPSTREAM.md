@@ -109,8 +109,15 @@ Upstream commits after the baseline that were reviewed. Fill in a row for every 
 | `0fc16f78`, `6ceee0f9` | fix(worker): log address rejections, 400 for malformed JSON (#1360, #1363) | Worker only. |
 | `8018d0ac` … `f4e1876f` | feat(frontend): Tailwind UI refresh and follow-up fixes (#1358, #1361, #1362, #1364–#1367, #1369, #1370) | Upstream redesign, theme presets and locale menu; not ported. |
 | `af48795f`, `22074ac8`, `f0f0d70f` | fix(frontend): announcements on tablets, mailbox creation width, empty folders and deleted mailboxes (#1371–#1373) | Upstream UI. A mailbox deleted here already leaves the local list. |
+| `99482ad0`, `59f38a29`, `488eff3f`, `1b051317` | feat(frontend): modernize mail components, mailbox and User Center pages; tabs on 320px (#1374–#1377) | Upstream redesign; not ported. |
+| `f8d0866c`, `34375a52` | fix(frontend): long dialog titles and passkey details on narrow screens (#1378, #1379) | Ported: the full-screen mail title wraps, passkey dates are no longer cut off. |
+| `91223840`, `c1769ee1` | feat(frontend): modernize the Admin Console (#1380, #1382) | Upstream redesign; not ported. Its behavior fixes were compared: ported a `null` mail allow list showing as empty instead of the default domains. |
+| `118f47d1` | fix: separate admin portal routes from APIs (#1387) | The worker drops `ENABLE_INDEX_ABOUT` / `enableIndexAbout`, so the `/about` page is removed here too. The route change does not apply (the console lives at `/console`). |
+| `be3fb5ce`, `16f0f728` | fix: sender access search totals and paging (#1398, #1401) | Ported to `usePagedQuery` for every paged list: no paging until a new search has its total, and no stale total when it fails. |
+| `21b788ea` | fix: ignore empty items in BLACK_LIST (#1381) | Worker only. |
+| `6570d3b7` … `8ed4a3bf` | feat/fix(frontend): appearance page, header, pagination, statistics and drawer fixes (#1383–#1386, #1388–#1397, #1399) | Upstream UI. |
 
-**Last synced / 最近同步到:** `f0f0d70f` (2026-12-27)
+**Last synced / 最近同步到:** `16f0f728` (2026-12-30)
 
 ## How to sync / 同步方法
 
@@ -118,9 +125,9 @@ Upstream commits after the baseline that were reviewed. Fill in a row for every 
 cd ../cloudflare_temp_email
 git fetch origin
 # Commits since the last synced one that may affect the frontend
-git log --oneline f0f0d70f..origin/main -- frontend/ worker/src/ db/
+git log --oneline 16f0f728..origin/main -- frontend/ worker/src/ db/
 # API-level changes (request fields, responses, routes)
-git diff f0f0d70f origin/main -- worker/src | grep -E "^[+-].*(c\.req\.(json|query)|c\.json\(|\.(get|post|put|delete)\(')"
+git diff 16f0f728 origin/main -- worker/src | grep -E "^[+-].*(c\.req\.(json|query)|c\.json\(|\.(get|post|put|delete)\(')"
 ```
 
 Port relevant changes, add rows to the table above and update "Last synced".
@@ -139,3 +146,4 @@ Port relevant changes, add rows to the table above and update "Last synced".
 | 2026-12-21 | `v1.16.0` | `36557c4` (weekly fork sync) |
 | 2026-12-24 | `v1.16.0` | `ccf4c8cf` (Web Push turned on; needs DB `v0.0.13`) |
 | 2026-12-27 | `v1.16.0` | `f0f0d70f` (send balance endpoint; needs DB `v0.0.14`) |
+| 2026-12-30 | `v1.16.0` | `16f0f728` (`BLACK_LIST` fix, `ENABLE_INDEX_ABOUT` removed) |

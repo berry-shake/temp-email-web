@@ -46,7 +46,7 @@ Worker 还不存在的话，第一次发布时会自动创建。
 - **fork 同步后自动部署**（当前用法）：fork 每周一同步成功后自动部署。想马上上线，就在 fork 的 *Actions* 里手动运行
   *Upstream Sync*。详见[从 fork 部署](#从-fork-部署)。
 - **手动运行**：*Actions* → *Deploy* → *Run workflow*，选择分支或标签。改了 `VITE_API_BASE` 后也用这个重新部署。
-- **打标签**：想标记正式版本时使用。先改版本号（`/about` 页面显示的前端版本就是它），再把标签推送到部署所在的仓库：
+- **打标签**：想标记正式版本时使用。先改版本号，再把标签推送到部署所在的仓库：
 
   ```bash
   npm version 0.2.0 --no-git-tag-version   # 只改 package.json

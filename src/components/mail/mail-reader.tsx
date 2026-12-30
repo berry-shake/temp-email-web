@@ -448,7 +448,7 @@ export function MailReader({
       <Dialog open={fullscreen} onOpenChange={setFullscreen}>
         <DialogContent className="flex h-[95vh] max-w-[95vw] flex-col sm:max-w-[95vw]">
           <DialogHeader>
-            <DialogTitle className="truncate pr-6">{subject}</DialogTitle>
+            <DialogTitle className="max-h-[25vh] overflow-y-auto pr-8 leading-snug wrap-anywhere">{subject}</DialogTitle>
           </DialogHeader>
           <div className="min-h-0 flex-1 overflow-auto">
             <MailBody key={mail.id} mail={mail} showText={showText} translation={translation} />

@@ -11,6 +11,8 @@ type Props = {
   onPageChange: (page: number) => void
   onPageSizeChange?: (size: number) => void
   pageSizes?: number[]
+  /** The list's first load: its total is not known yet, so there is nothing to page through */
+  loading?: boolean
   className?: string
 }
 
@@ -22,6 +24,7 @@ export function DataPagination({
   onPageChange,
   onPageSizeChange,
   pageSizes = [10, 20, 50, 100],
+  loading,
   className,
 }: Props) {
   const t = useT()
@@ -47,10 +50,10 @@ export function DataPagination({
       </div>
       <div className="flex items-center gap-1">
         <span className="mr-2 tabular-nums">{t('pageOf', { page, pages })}</span>
-        <Button variant="ghost" size="icon-sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)} aria-label={t('prev')}>
+        <Button variant="ghost" size="icon-sm" disabled={loading || page <= 1} onClick={() => onPageChange(page - 1)} aria-label={t('prev')}>
           <ChevronLeftIcon />
         </Button>
-        <Button variant="ghost" size="icon-sm" disabled={page >= pages} onClick={() => onPageChange(page + 1)} aria-label={t('next')}>
+        <Button variant="ghost" size="icon-sm" disabled={loading || page >= pages} onClick={() => onPageChange(page + 1)} aria-label={t('next')}>
           <ChevronRightIcon />
         </Button>
       </div>

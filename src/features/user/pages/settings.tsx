@@ -298,12 +298,17 @@ function PasskeysSection() {
                 <KeyRoundIcon />
               </ItemMedia>
               <ItemContent className="min-w-0">
-                <ItemTitle className="max-w-full truncate">{passkey.passkey_name}</ItemTitle>
-                <ItemDescription className="truncate">
-                  {t('createdAt')} {formatDateTime(passkey.created_at)}
-                  {passkey.updated_at && passkey.updated_at !== passkey.created_at
-                    ? ` · ${t('updatedAt')} ${formatDateTime(passkey.updated_at)}`
-                    : ''}
+                <ItemTitle className="line-clamp-none max-w-full wrap-anywhere">{passkey.passkey_name}</ItemTitle>
+                <ItemDescription className="line-clamp-none">
+                  {/* On narrow screens each date gets its own line */}
+                  <span className="mr-3 inline-block">
+                    {t('createdAt')} {formatDateTime(passkey.created_at)}
+                  </span>
+                  {passkey.updated_at && passkey.updated_at !== passkey.created_at && (
+                    <span className="inline-block">
+                      {t('updatedAt')} {formatDateTime(passkey.updated_at)}
+                    </span>
+                  )}
                 </ItemDescription>
                 <div className="truncate font-mono text-[11px] text-muted-foreground" title={passkey.passkey_id}>
                   ID: {passkey.passkey_id}

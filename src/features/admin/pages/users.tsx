@@ -435,6 +435,7 @@ export default function UsersPage() {
         page={paged.page}
         pageSize={paged.pageSize}
         total={paged.total}
+        loading={paged.isLoading}
         onPageChange={paged.setPage}
         onPageSizeChange={paged.setPageSize}
         pageSizes={[20, 50, 100]}

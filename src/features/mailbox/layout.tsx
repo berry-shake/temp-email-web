@@ -3,7 +3,6 @@ import { Link, Outlet } from 'react-router'
 import {
   CloudIcon,
   InboxIcon,
-  InfoIcon,
   MessageSquareReplyIcon,
   PenSquareIcon,
   SendIcon,
@@ -36,7 +35,6 @@ const messages = defineMessages({
     attachments: 'S3 附件',
     other: '其它',
     preferences: '偏好设置',
-    about: '关于',
   },
   en: {
     compose: 'Compose',
@@ -49,7 +47,6 @@ const messages = defineMessages({
     attachments: 'S3 attachments',
     other: 'Other',
     preferences: 'Preferences',
-    about: 'About',
   },
 })
 
@@ -113,7 +110,6 @@ export default function MailboxLayout() {
       label: t('other'),
       items: [
         { title: t('preferences'), url: '/preferences', icon: SlidersHorizontalIcon },
-        { title: t('about'), url: '/about', icon: InfoIcon, hidden: !openSettings.enableIndexAbout },
       ],
     },
   ]

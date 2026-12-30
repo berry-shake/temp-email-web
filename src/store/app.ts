@@ -28,7 +28,6 @@ export type OpenSettings = {
   enableMailReadStatus: boolean
   enableAddressExpiry: boolean
   enableAutoReply: boolean
-  enableIndexAbout: boolean
   defaultDomains: string[]
   randomSubdomainDomains: string[]
   domains: DomainOption[]
@@ -113,7 +112,6 @@ export const DEFAULT_OPEN_SETTINGS: OpenSettings = {
   enableMailReadStatus: false,
   enableAddressExpiry: false,
   enableAutoReply: false,
-  enableIndexAbout: false,
   defaultDomains: [],
   randomSubdomainDomains: [],
   domains: [],

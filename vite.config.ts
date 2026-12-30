@@ -15,9 +15,6 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: { '@': path.resolve(import.meta.dirname, './src') },
     },
-    define: {
-      'import.meta.env.PACKAGE_VERSION': JSON.stringify(process.env.npm_package_version),
-    },
     build: {
       rolldownOptions: {
         output: {

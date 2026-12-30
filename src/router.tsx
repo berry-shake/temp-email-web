@@ -57,7 +57,6 @@ const routes: RouteObject[] = [
       { path: 'webhook', element: page(() => import('@/features/webhook/mailbox-webhook-page')) },
       { path: 'attachments', element: page(() => import('@/features/mailbox/pages/attachments')) },
       { path: 'preferences', element: page(() => import('@/features/mailbox/pages/preferences')) },
-      { path: 'about', element: page(() => import('@/features/mailbox/pages/about')) },
     ],
   },
   {
